@@ -351,7 +351,7 @@ disposition_mapping <- tribble(
   "WA/NTA", "Warrant of Arrest/Notice to Appear",
   "VWP/CF", "Visa Waiver Program",
   "WD",     "Withdraw",
-  "WD/ER", "Withdraw / Expedited Removal"
+  "WD/ER", "Withdraw/Expedited Removal"
   )
 
 # CDS program mappings

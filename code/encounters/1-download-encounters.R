@@ -17,7 +17,8 @@ excluded_sources_dir <- file.path(dataset_dir, "excluded-sources")
 metadata_dir <- file.path(dataset_dir, "metadata")
 
 # outputs 
-link_inventory_path <- file.path(metadata_dir, "usbp-encounter-links.parquet")
+link_inventory_path <- file.path(metadata_dir, "usbp-encounters-links.parquet")
+legacy_link_inventory_path <- file.path(metadata_dir, "usbp-encounter-links.parquet")
 
 # create folders
 dir.create(dataset_dir, recursive = TRUE, showWarnings = FALSE)
@@ -80,6 +81,8 @@ print(encounter_links, n = Inf)
 # create old encounter links if DNE
 old_encounter_links <- if (file.exists(link_inventory_path)) {
   read_parquet(link_inventory_path, mmap = FALSE)
+} else if (file.exists(legacy_link_inventory_path)) {
+  read_parquet(legacy_link_inventory_path, mmap = FALSE)
 } else {
   tibble(
     text = character(),

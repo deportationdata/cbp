@@ -51,6 +51,10 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
+# Excluded files 
+data/apprehensions/excluded-sources
+data/encounters/excluded-sources
+
 # Generated metadata
 data/apprehensions/metadata/*
 !data/apprehensions/metadata/usbp-apprehensions-overlap-resolution.parquet
