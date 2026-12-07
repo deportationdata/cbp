@@ -67,7 +67,6 @@ latest_columns <- c(
   "encounter_datetime",
   "border",
   "sector",
-  "arrest_at_checkpoint_indicator",
   "time_in_us",
   "entry_date",
   "number_of_previous_encounters",

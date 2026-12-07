@@ -34,7 +34,6 @@ final_columns <- c(
   # arrest information
   "sector",
   "arrest_method",
-  "arrest_at_checkpoint_indicator",
 
   # encounter history
   "number_of_previous_encounters",

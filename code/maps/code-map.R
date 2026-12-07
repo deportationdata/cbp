@@ -371,7 +371,8 @@ transfer_group_mapping <- tribble(
   "ERO", "Enforcement and Removal Operations",
   "ORR", "Office of Refugee Resettlement",
   "POE", "Port of Entry",
-  "TOT", "Turned Over To"
+  "TOT", "Turned Over To",
+  "BKT", "Bookout"
   )
 
 juvenile_mapping <- tribble(
