@@ -53,6 +53,7 @@ final_columns <- c(
   
   # immigration / processing
   "entry_status",
+  "time_in_us",
   "credible_fear_indicator",
   "cds_program",
   "prosecution_indicator",

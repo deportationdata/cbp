@@ -354,8 +354,6 @@ clean_string_sql <- function(column) {
   )
 }
 
-## standardize statute charge
-
 #### Inspect Date and Time Cols #### 
 
 datetime_columns <- c(
@@ -1084,6 +1082,7 @@ code_pairs <- list(
   citizenship = "citizenship_cd",
   birth_country = "birth_country_cd",
   residence_country = "residence_country_cd",
+  first_residence_country = character(),
   marital_status = "marital_status_cd",
   entry_status = "entry_status_cd",
   ethnicity = "ethnicity_cd",
@@ -1181,24 +1180,17 @@ lookup_joins <- if ("cds_program" %in% output_columns) {
 } else {
   character()
 }
-if ("statute_charge" %in% output_columns) {
-  write_statute_charge_lookup(con)
-  lookup_joins <- c(
-    lookup_joins,
-    "LEFT JOIN statute_charge_lookup charge ON charge.code = s.statute_charge"
-  )
-}
 output_expressions <- character()
 
 
 for (column in output_columns) {
   
-  # store source clock times with an explicit UTC label
+  # round source clock times to whole seconds and label them as UTC
   if (column %in% datetime_columns) {
     output_expressions <- c(
       output_expressions,
       sprintf(
-        "CAST(CAST(s.%s AS VARCHAR) || '+00:00' AS TIMESTAMPTZ) AS %s",
+        "CAST(CAST(CAST(s.%s AS TIMESTAMP_S) AS VARCHAR) || '+00:00' AS TIMESTAMPTZ) AS %s",
         sql_identifier(column),
         sql_identifier(column)
       )
@@ -1211,14 +1203,6 @@ for (column in output_columns) {
     output_expressions <- c(
       output_expressions,
       "cds.full_name AS cds_program"
-    )
-    next
-  }
-  
-  if (column == "statute_charge") {
-    output_expressions <- c(
-      output_expressions,
-      "charge.full_name AS statute_charge"
     )
     next
   }
@@ -1306,9 +1290,20 @@ for (column in output_columns) {
     )
   }
   
-  # uppercase citizenship after translating and combining values
-  if (column == "citizenship") {
-    combined_sql <- sprintf("UPPER(%s)", combined_sql)
+  if (column %in% c("birth_country", "residence_country", "first_residence_country", "citizenship")) {
+    combined_sql <- sprintf(
+      paste0(
+        "array_to_string(list_transform(",
+        "regexp_extract_all(%s, '\\(b\\)\\([0-9]+\\)(?:\\([A-Z]\\))?|[dD][''’]|\\p{L}[\\p{L}\\p{M}]*|.'), ",
+        "lambda token: CASE ",
+        "WHEN lower(token) IN ('of', 'the', 'and', 'in', 'on', 'for', 'to', 'd''', 'd’') ",
+        "THEN lower(token) ",
+        "WHEN regexp_matches(token, '^\\p{L}') ",
+        "THEN upper(left(token, 1)) || lower(substr(token, 2)) ",
+        "ELSE token END), '')"
+      ),
+      combined_sql
+    )
   }
   
   output_expressions <- c(
