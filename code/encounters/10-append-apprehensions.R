@@ -6,6 +6,7 @@ library(tidyverse)
 library(arrow)
 
 source("code/functions/save_outputs.R")
+source("code/functions/write_xlsx_by_fy.R")
 
 # paths
 
@@ -141,5 +142,12 @@ encounters_latest <- bind_rows(
 save_outputs(encounters_latest, file.path(
   "encounters/processed/usbp-encounters-latest"
 ))
+
+write_xlsx_by_fy(
+  encounters_latest,
+  file.path(processed_dir, "usbp-encounters-latest.xlsx"),
+  date_col = encounter_datetime,
+  label = "USBP Encounters"
+)
 
 # END
