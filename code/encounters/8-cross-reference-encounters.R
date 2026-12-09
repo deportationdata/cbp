@@ -27,6 +27,11 @@ encounters_all_cols_path <- file.path(
   "usbp-encounters-final-all-cols.parquet"
 )
 
+cbp_usbp_monthly_path <- file.path(
+  validation_dir,
+  "cbp_usbp_monthly.parquet"
+)
+
 cross_reference_parquet_path <- file.path(
   validation_dir,
   "usbp-encounters-monthly-cross-reference.parquet"
@@ -47,7 +52,10 @@ cbp_benchmarks <- tribble(
   "https://www.cbp.gov/sites/default/files/2025-11/nationwide-encounters-fy22-fy25-aor.csv",
   
   "fy23_fy26_july", as.Date("2026-08-05"),
-  "https://www.cbp.gov/sites/default/files/2026-08/nationwide-encounters-fy23-fy26-jul-aor.csv"
+  "https://www.cbp.gov/sites/default/files/2026-08/nationwide-encounters-fy23-fy26-jul-aor.csv",
+
+  "fy24_fy27_oct", as.Date("2026-11-05"),
+  "https://www.cbp.gov/sites/default/files/2026-11/nationwide-encounters-fy24-fy27-oct-aor.csv"
 ) |>
   mutate(
     local_path = file.path(
@@ -232,6 +240,10 @@ encounters_monthly <- dbGetQuery(
 dbDisconnect(
   con,
   shutdown = TRUE
+)
+
+write_parquet(cbp_usbp_monthly,
+  cbp_usbp_monthly_path
 )
 
 #### Cross Reference ####
