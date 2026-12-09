@@ -252,8 +252,7 @@ crosswalk <- distinct_columns |>
       
       clean_column %in% c(
         "number_children_and_nationality",
-        "number_children_nationality",
-        "number_of_children_in_event"
+        "number_children_nationality"
       ) ~ "number_of_children_and_nationality",
       
       #  identifiers

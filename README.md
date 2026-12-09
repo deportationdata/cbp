@@ -200,7 +200,7 @@ Outputs in `data/<dataset>/processed/`:
 
 Scripts: `10-append-apprehensions.R` in encounters
 
-This script appends apprehensions dated before the earliest encounter date or after the latest encounter date. Run this script only after both standalone datasets have been generated. Rows are labeled with `record_type` to indicate dataset of origin.
+This script appends apprehensions dated before the earliest encounter date or after the latest encounter date. Run this script only after both standalone datasets have been generated. The `source_dataset` field identifies the dataset of origin as `Encounters` or `Apprehensions`.
 
 Outputs in `data/encounters/processed/`:
 

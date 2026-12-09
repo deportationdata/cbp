@@ -141,25 +141,18 @@ count_nonmissing <- function(path_sql, columns) {
   dbGetQuery(
     con,
     paste0(
-      'SELECT record_type AS "Record Type", COUNT(*) AS total_rows, ',
+      'SELECT source_dataset AS "Record Type", COUNT(*) AS total_rows, ',
       paste(
         count_expressions,
         collapse = ",\n"
       ),
       " FROM read_parquet(",
       path_sql,
-      ") GROUP BY record_type"
+      ") GROUP BY source_dataset"
     )
   ) |>
     as_tibble() |>
-    mutate(
-      total_rows = as.numeric(total_rows),
-      `Record Type` = case_when(
-        `Record Type` == "Apprehension" ~ "Apprehensions",
-        `Record Type` == "Encounter" ~ "Encounters",
-        .default = `Record Type`
-      )
-    ) |>
+    mutate(total_rows = as.numeric(total_rows)) |>
     pivot_longer(
       all_of(columns),
       names_to = "column",

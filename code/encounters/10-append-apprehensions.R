@@ -57,10 +57,10 @@ apprehensions_added <- read_parquet(
   )
 
 encounters_latest <- encounters_latest |>
-  mutate(record_type = "Encounter")
+  mutate(source_dataset = "Encounters")
 
 apprehensions_added <- apprehensions_added |>
-  mutate(record_type = "Apprehension")
+  mutate(source_dataset = "Apprehensions")
 
 latest_columns <- c(
   # encounter / arrest info
@@ -87,7 +87,7 @@ latest_columns <- c(
   "final_bookout_date",
   
   # source metadata
-  "record_type",
+  "source_dataset",
   "source_file",
   "source_sheet"
 )
