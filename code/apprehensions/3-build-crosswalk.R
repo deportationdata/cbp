@@ -168,9 +168,7 @@ crosswalk <- distinct_columns |>
       
       # charge/statute
       clean_column %in% c(
-        "charge_code_s",
-        "charge_code_statue_charge",
-        "charge_code_statue_code"
+        "charge_code_s"
       ) ~ "charge_code",
       
       clean_column %in% c(
@@ -178,7 +176,9 @@ crosswalk <- distinct_columns |>
         "statute_charge",
         "statute_charge_s",
         "highest_statute_charge",
-        "highest_statue_charge"
+        "highest_statue_charge",
+        "charge_code_statue_charge",
+        "charge_code_statue_code"
       ) ~ "statute_charge",
       
       # arrest method
@@ -252,7 +252,8 @@ crosswalk <- distinct_columns |>
       
       clean_column %in% c(
         "number_children_and_nationality",
-        "number_children_nationality"
+        "number_children_nationality",
+        "number_of_children_in_event"
       ) ~ "number_of_children_and_nationality",
       
       #  identifiers

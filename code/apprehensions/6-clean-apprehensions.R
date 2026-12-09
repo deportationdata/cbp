@@ -300,6 +300,11 @@ whitespace_pattern <- "\\s+"
 # standardize redaction codes, separators, and whitespace
 
 clean_string_sql <- function(column) {
+  column_missing_text_pattern <- if (column == "time_in_us") {
+    sub("|NOT APPLICABLE", "", missing_text_pattern, fixed = TRUE)
+  } else {
+    missing_text_pattern
+  }
   
   value_sql <- sprintf(
     "CAST(%s AS VARCHAR)",
@@ -350,7 +355,7 @@ clean_string_sql <- function(column) {
     "NULLIF(regexp_replace(TRIM(regexp_replace(%s, %s, ' ', 'g')), %s, '', 'i'), '')",
     value_sql,
     sql_string(whitespace_pattern),
-    sql_string(missing_text_pattern)
+    sql_string(column_missing_text_pattern)
   )
 }
 
@@ -1282,13 +1287,7 @@ for (column in output_columns) {
       combined_sql
     )
   }
-
-  if (column == "time_in_us") {
-    combined_sql <- sprintf(
-      "CASE WHEN UPPER(TRIM(%1$s)) = 'NOT APPLICABLE' THEN NULL ELSE %1$s END",
-      combined_sql
-    )
-  }
+  
   
   if (column %in% c("birth_country", "residence_country", "first_residence_country", "citizenship")) {
     combined_sql <- sprintf(

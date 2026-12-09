@@ -161,8 +161,6 @@ crosswalk <- distinct_columns |>
       ) ~ "bookout_sector",
       
       
-      
-      
       clean_column %in% c(
         "apprehension_latitude"
       ) ~ "latitude",
