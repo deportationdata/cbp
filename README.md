@@ -20,7 +20,6 @@ The `cbp` repository contains three main folders. Throughout this document, `<da
 
 -   The `code/` folder contains all project code needed to reproduce each dataset.
 
-    -   `~/functions`: functions shared by both pipelines
 
     -   `~/maps`: maps shared by both pipelines used to decode and standardize values
 
