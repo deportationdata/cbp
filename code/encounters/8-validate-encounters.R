@@ -14,7 +14,7 @@ source("code/functions/read_cbp_monthly_pdf.R")
 dataset_dir <- "data/encounters"
 processed_dir <- file.path(dataset_dir, "processed")
 intermediate_dir <- file.path(processed_dir, "intermediate")
-validation_dir <- "inputs/validation"
+validation_dir <- "inputs/validation-files"
 metadata_dir <- file.path(dataset_dir, "metadata")
 
 dir.create(metadata_dir, recursive = TRUE, showWarnings = FALSE)
