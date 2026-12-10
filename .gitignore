@@ -58,8 +58,10 @@ data/encounters/source-files/excluded
 # Generated metadata
 data/apprehensions/metadata/*
 !data/apprehensions/metadata/usbp-apprehensions-overlap-resolution.parquet
+!data/apprehensions/metadata/usbp-apprehensions-cbp-validation.parquet
 
 data/encounters/metadata/*
+!data/encounters/metadata/usbp-encounters-cbp-validation.parquet
 
 # Intermediate processed data
 data/encounters/processed/intermediate/*
