@@ -147,7 +147,7 @@ updated_encounter_links <- bind_rows(
 ) |>
   distinct(full_url, .keep_all = TRUE)
 
-write_parquet(
+arrow::write_parquet(
   updated_encounter_links,
   link_inventory_path
 )
