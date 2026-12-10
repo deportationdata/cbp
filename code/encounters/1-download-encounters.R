@@ -6,6 +6,7 @@ library(tidyverse)
 library(rvest)
 library(httr2)
 library(xml2)
+library(arrow)
 
 # store URL
 encounters_url <- "https://www.cbp.gov/document/foia-record/customs-and-border-protection-border-patrol-statistics"
@@ -147,7 +148,7 @@ updated_encounter_links <- bind_rows(
 ) |>
   distinct(full_url, .keep_all = TRUE)
 
-arrow::write_parquet(
+write_parquet(
   updated_encounter_links,
   link_inventory_path
 )
