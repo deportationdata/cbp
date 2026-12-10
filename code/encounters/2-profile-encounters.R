@@ -10,7 +10,7 @@ library(fs)
 
 # paths
 dataset_dir <- "data/encounters"
-included_sources_dir <- file.path(dataset_dir, "included-sources")
+included_sources_dir <- file.path(dataset_dir, "source-files", "included")
 metadata_dir <- file.path(dataset_dir, "metadata")
 
 dir.create(metadata_dir, recursive = TRUE, showWarnings = FALSE)
@@ -21,7 +21,7 @@ raw_column_inventory_path <- file.path(metadata_dir, "raw-column-inventory.parqu
 distinct_columns_path <- file.path(metadata_dir, "distinct-columns.parquet")
 failed_sheets_path <- file.path(metadata_dir, "failed-sheets.parquet")
 
-# list all xlsx/xls files in included-sources/
+# list all xlsx/xls files in source-files/included/
 raw_files <- dir_ls(
   included_sources_dir,
   regexp = "\\.(xlsx|xls)$"

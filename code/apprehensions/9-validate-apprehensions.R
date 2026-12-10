@@ -5,76 +5,44 @@ Sys.setenv(TZ = "UTC")
 library(tidyverse)
 library(lubridate)
 library(arrow)
-library(httr2)
 library(DBI)
 library(duckdb)
+
+source("code/functions/read_cbp_monthly_pdf.R")
 
 # paths
 dataset_dir <- "data/apprehensions"
 processed_dir <- file.path(dataset_dir, "processed")
 intermediate_dir <- file.path(processed_dir, "intermediate")
-validation_dir <- file.path(dataset_dir, "validation")
-cross_reference_inputs_dir <- file.path(validation_dir, "cross-reference-files")
+validation_dir <- "inputs/validation"
+metadata_dir <- file.path(dataset_dir, "metadata")
 
-dir.create(
-  cross_reference_inputs_dir,
-  recursive = TRUE,
-  showWarnings = FALSE
+dir.create(metadata_dir, recursive = TRUE, showWarnings = FALSE)
+
+historical_pdf_path <- file.path(
+  validation_dir,
+  "U.S. Border Patrol Monthly Encounters (FY 2000 - FY 2020) (508).pdf"
 )
+csv_start_fiscal_year <- 2020L
 
 apprehensions_all_cols_path <- file.path(
   intermediate_dir,
   "usbp-apprehensions-final-all-cols.parquet"
 )
 
-cross_reference_parquet_path <- file.path(
-  validation_dir,
-  "usbp-apprehensions-monthly-cross-reference.parquet"
+validation_parquet_path <- file.path(
+  metadata_dir,
+  "usbp-apprehensions-cbp-validation.parquet"
 )
 
-#### CBP DASHBOARD: manually check pending updates ####
-
-# area-of-responsibility tribble, 2020-2026
-cbp_benchmarks <- tribble(
-  ~benchmark_id, ~release_date, ~url,
-  "fy20_fy23", as.Date("2023-11-07"),
-  "https://www.cbp.gov/sites/default/files/assets/documents/2023-Nov/nationwide-encounters-fy20-fy23-aor.csv",
-  
-  "fy21_fy24", as.Date("2024-10-17"),
-  "https://www.cbp.gov/sites/default/files/2024-10/nationwide-encounters-fy21-fy24-aor.csv",
-  
-  "fy22_fy25", as.Date("2025-10-15"),
-  "https://www.cbp.gov/sites/default/files/2025-11/nationwide-encounters-fy22-fy25-aor.csv",
-  
-  "fy23_fy26_july", as.Date("2026-08-05"),
-  "https://www.cbp.gov/sites/default/files/2026-08/nationwide-encounters-fy23-fy26-jul-aor.csv"
-) |>
-  mutate(
-    local_path = file.path(
-      cross_reference_inputs_dir,
-      basename(url)
-    )
-  )
-
-# download missing local copies
-walk2(
-  cbp_benchmarks$url,
-  cbp_benchmarks$local_path,
-  \(url, local_path) {
-    if (!file.exists(local_path)) {
-      request(url) |>
-        req_user_agent("Mozilla/5.0") |>
-        req_options(http_version = 1) |>
-        req_perform(path = local_path)
-    }
-  }
-)
+#### Local CBP dashboard benchmarks ####
+source("code/maps/cbp_benchmarks.R")
 
 cbp_raw <- pmap_dfr(
   cbp_benchmarks,
-  \(benchmark_id, release_date, url, local_path) {
+  \(benchmark_id, release_date, filename) {
     read_csv(
-      local_path,
+      file.path(validation_dir, filename),
       col_types = cols(
         `Fiscal Year` = col_character()
       ),
@@ -169,6 +137,16 @@ if (nrow(cbp_usbp_monthly) == 0) {
   stop("No U.S. Border Patrol apprehension rows were found in the CBP benchmark.")
 }
 
+pdf_monthly <- read_cbp_monthly_pdf(
+  historical_pdf_path, seq.int(2008L, csv_start_fiscal_year - 1L)
+) |>
+  rename(cbp_usbp_apprehension_count = monthly_count)
+
+cbp_usbp_monthly <- cbp_usbp_monthly |>
+  filter(fiscal_year >= csv_start_fiscal_year) |>
+  bind_rows(pdf_monthly) |>
+  arrange(month_start)
+
 con <- dbConnect(
   duckdb()
 )
@@ -238,9 +216,9 @@ dbDisconnect(
   shutdown = TRUE
 )
 
-#### Cross Reference ####
+#### Compare Monthly Counts ####
 
-cross_reference <- cbp_usbp_monthly |>
+validation_results <- cbp_usbp_monthly |>
   full_join(
     apprehensions_monthly,
     by = "month_start"
@@ -288,13 +266,13 @@ cross_reference <- cbp_usbp_monthly |>
   )
 
 write_parquet(
-  cross_reference,
-  cross_reference_parquet_path
+  validation_results,
+  validation_parquet_path
 )
 
 #### Summary ####
 
-comparison_summary <- cross_reference |>
+comparison_summary <- validation_results |>
   summarize(
     months_compared = n(),
     exact_matches = sum(exact_match, na.rm = TRUE),
@@ -312,7 +290,7 @@ comparison_summary <- cross_reference |>
   )
 
 print(
-  cross_reference,
+  validation_results,
   n = Inf
 )
 
@@ -320,11 +298,11 @@ print(
   comparison_summary
 )
 
-if (any(cross_reference$status != "exact match")) {
+if (any(validation_results$status != "exact match")) {
   warning(
-    "The apprehension cross-reference contains differences or missing months. ",
+    "The apprehension validation found differences or missing months. ",
     "Review: ",
-    cross_reference_parquet_path
+    validation_parquet_path
   )
 }
 # END

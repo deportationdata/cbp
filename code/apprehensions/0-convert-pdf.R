@@ -8,7 +8,7 @@ library(pointblank)
 
 # set paths
 dataset_dir <- "data/apprehensions"
-included_sources_dir <- file.path(dataset_dir, "included-sources")
+included_sources_dir <- file.path(dataset_dir, "source-files", "included")
 pdf_dir <- here::here("inputs", "pdfs")
 
 dir.create(dataset_dir, recursive = TRUE, showWarnings = FALSE)
@@ -452,7 +452,7 @@ cols_to_drop <- c(
 arrow::write_parquet(
   structured_table_clean |>
     select(-any_of(cols_to_drop)),
-  "data/apprehensions/included-sources/usbp_apprehensions_nationwide_fy14.parquet"
+  file.path(included_sources_dir, "usbp_apprehensions_nationwide_fy14.parquet")
 )
 
 # END

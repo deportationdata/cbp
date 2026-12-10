@@ -875,7 +875,7 @@ cleaned_columns <- dbGetQuery(
 #### Consolidate Code Columns #### 
 
 # load the shared code map
-source(file.path("code", "maps", "code-map.R"), local = TRUE)
+source(file.path("code", "maps", "code_map.R"), local = TRUE)
 
 # keep full names as they are 
 lookup <- bind_rows(

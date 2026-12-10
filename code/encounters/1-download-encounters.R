@@ -12,8 +12,8 @@ encounters_url <- "https://www.cbp.gov/document/foia-record/customs-and-border-p
 
 # set paths
 dataset_dir <- "data/encounters"
-included_sources_dir <- file.path(dataset_dir, "included-sources")
-excluded_sources_dir <- file.path(dataset_dir, "excluded-sources")
+included_sources_dir <- file.path(dataset_dir, "source-files", "included")
+excluded_sources_dir <- file.path(dataset_dir, "source-files", "excluded")
 metadata_dir <- file.path(dataset_dir, "metadata")
 
 # outputs 
@@ -102,7 +102,7 @@ if (manual_count > 0) {
   warning(
     paste0(
       manual_count,
-      "WARNING: File(s) flagged for manual review. Check data/encounters/excluded-sources/"))
+      "WARNING: File(s) flagged for manual review. Check data/encounters/source-files/excluded/"))
   }
 
 
@@ -125,13 +125,13 @@ download_cbp_file <- function(url, dest_dir) {
   dest
 }
 
-# download included encounter files into included-sources/
+# download included encounter files into source-files/included/
 downloaded_encounter_files <- encounter_links |>
   filter(download_class == "include_encounters") |>
   pull(full_url) |>
   map_chr(download_cbp_file, dest_dir = included_sources_dir)
 
-# download manual review files into excluded-sources/
+# download manual review files into source-files/excluded/
 downloaded_manual_review_files <- encounter_links |>
   filter(download_class == "manual_review") |>
   pull(full_url) |>

@@ -13,8 +13,8 @@ apps_url <- "https://www.cbp.gov/document/foia-record/customs-and-border-protect
 
 # set paths
 dataset_dir <- "data/apprehensions"
-included_sources_dir <- file.path(dataset_dir, "included-sources")
-excluded_sources_dir <- file.path(dataset_dir, "excluded-sources")
+included_sources_dir <- file.path(dataset_dir, "source-files", "included")
+excluded_sources_dir <- file.path(dataset_dir, "source-files", "excluded")
 metadata_dir <- file.path(dataset_dir, "metadata")
 
 # outputs 
@@ -111,7 +111,7 @@ if (manual_count > 0) {
   warning(
     paste(
       manual_count,
-      "WARNING: File(s) flagged for manual review. Check data/apprehensions/excluded-sources/"))
+      "WARNING: File(s) flagged for manual review. Check data/apprehensions/source-files/excluded/"))
   }
 
 
@@ -133,13 +133,13 @@ download_cbp_file <- function(url, dest_dir) {
   dest
 }
 
-# download included apprehension files into included-sources/
+# download included apprehension files into source-files/included/
 downloaded_apprehension_files <- apprehension_links |>
   filter(download_class == "include_apprehensions") |>
   pull(full_url) |>
   map_chr(download_cbp_file, dest_dir = included_sources_dir)
 
-# download manual review files into excluded-sources/
+# download manual review files into source-files/excluded/
 downloaded_manual_review_files <- apprehension_links |>
   filter(download_class == "manual_review") |>
   pull(full_url) |>

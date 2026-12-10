@@ -52,8 +52,8 @@ po/*~
 rsconnect/
 
 # Excluded files 
-data/apprehensions/excluded-sources
-data/encounters/excluded-sources
+data/apprehensions/source-files/excluded
+data/encounters/source-files/excluded
 
 # Generated metadata
 data/apprehensions/metadata/*
