@@ -1096,6 +1096,7 @@ code_pairs <- list(
   bookout_sector = character(),
   arrest_method = character(),
   gender = character(),
+  adult_or_juvenile = character(),
   time_in_us = character(),
   subject_group_classification = character(),
   fmua_indication = character(),
