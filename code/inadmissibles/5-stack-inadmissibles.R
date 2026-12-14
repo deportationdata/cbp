@@ -11,17 +11,18 @@ library(duckdb)
 # paths
 dataset_dir <- "data/inadmissibles"
 processed_dir <- file.path(dataset_dir, "processed")
+intermediate_dir <- file.path(processed_dir, "intermediate")
 metadata_dir <- file.path(dataset_dir, "metadata")
 parts_to_stack_dir <- file.path(processed_dir, "parts-to-stack")
 
 inadmissibles_stacked_path <- file.path(
-  processed_dir,
-  "inadmissibles-stacked.parquet"
+  intermediate_dir,
+  "ofo-inadmissibles-stacked.parquet"
 )
 
 inadmissibles_audit_path <- file.path(
   processed_dir,
-  "inadmissibles-audit.parquet"
+  "ofo-inadmissibles-audit.parquet"
 )
 
 parts_metadata_path <- file.path(
@@ -30,6 +31,7 @@ parts_metadata_path <- file.path(
 )
 
 dir_create(metadata_dir)
+dir_create(intermediate_dir)
 
 #### Remove Faulty Parts #### 
 
@@ -79,7 +81,7 @@ if (length(existing_parts) > 0) {
   )
 }
 
-# list remaining parts 
+# list remaining parts
 part_files <- dir_ls(
   parts_to_stack_dir,
   regexp = "\\.parquet$"
@@ -106,7 +108,7 @@ date_columns <- c(
 # convert CBP dates to date class
 parse_dates <- function(x) {
   
-  # blanks 
+  # blanks
   x <- str_squish(as.character(x))
   x[x == ""] <- NA_character_
   
@@ -385,7 +387,7 @@ dbDisconnect(
 
 #### Audit Stacked File #### 
 
-# get final row count from metadata 
+# get final row count from parquet metadata
 actual_rows <- ParquetFileReader$create(
   inadmissibles_stacked_path
 )$num_rows
@@ -408,7 +410,7 @@ cat(
   "\n"
 )
 
-# save 
+# save the part row-count audit
 write_parquet(
   inadmissibles_audit,
   inadmissibles_audit_path
@@ -419,4 +421,5 @@ cat(
   inadmissibles_audit_path,
   "\n"
 )
+
 # END

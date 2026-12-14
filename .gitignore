@@ -54,6 +54,7 @@ rsconnect/
 # Excluded files 
 data/apprehensions/source-files/excluded
 data/encounters/source-files/excluded
+data/inadmissibles/source-files/excluded
 
 # Generated metadata
 data/apprehensions/metadata/*
@@ -63,15 +64,20 @@ data/apprehensions/metadata/*
 data/encounters/metadata/*
 !data/encounters/metadata/usbp-encounters-cbp-validation.parquet
 
+data/inadmissibles/metadata/*
+!data/inadmissibles/metadata/ofo-inadmissibles-overlap-resolution.parquet
+!data/inadmissibles/metadata/ofo-inadmissibles-cbp-validation.parquet
+
 # Intermediate processed data
 data/encounters/processed/intermediate/*
 data/apprehensions/processed/intermediate/*
+data/inadmissibles/processed/intermediate/*
 
 # Exploration QMD files 
 cbp-memo_files/
 
-
-
-
+# Final outputs 
 data/encounters/processed/usbp-encounters-latest.dta
 data/encounters/processed/usbp-encounters-latest.sav
+data/inadmissibles/processed/ofo-inadmissibles-latest.dta
+data/inadmissibles/processed/ofo-inadmissibles-latest.sav

@@ -9,16 +9,17 @@ library(xml2)
 library(arrow)
 
 # store URL
-inads_url <- "https://www.cbp.gov/document/foia-record/cbp-office-field-operations-statistics"
+inadmissibles_url <- "https://www.cbp.gov/document/foia-record/cbp-office-field-operations-statistics"
 
 # set paths
 dataset_dir <- "data/inadmissibles"
-included_sources_dir <- file.path(dataset_dir, "included-sources")
-excluded_sources_dir <- file.path(dataset_dir, "excluded-sources")
+included_sources_dir <- file.path(dataset_dir, "source-files", "included")
+excluded_sources_dir <- file.path(dataset_dir, "source-files", "excluded")
 metadata_dir <- file.path(dataset_dir, "metadata")
 
 # outputs 
-link_inventory_path <- file.path(metadata_dir, "inadmissibles-links.parquet")
+link_inventory_path <- file.path(metadata_dir, "ofo-inadmissibles-links.parquet")
+legacy_link_inventory_path <- file.path(metadata_dir, "usbp-inadmissible-links.parquet")
 
 # create folders
 dir.create(dataset_dir, recursive = TRUE, showWarnings = FALSE)
@@ -26,14 +27,14 @@ dir.create(included_sources_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(excluded_sources_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(metadata_dir, recursive = TRUE, showWarnings = FALSE)
 
-# CBP requests
+# CBP requests / fetch page 
 cbp_request <- function(url) {
   request(url) |>
     req_user_agent("Mozilla/5.0") |>
     req_options(http_version = 1)
 }
 
-resp <- cbp_request(inads_url) |>
+resp <- cbp_request(inadmissibles_url) |>
   req_perform()
 
 html <- resp_body_string(resp)
@@ -45,10 +46,10 @@ links <- tibble(
   href = cbp_page |> html_elements("a") |> html_attr("href")
 ) |>
   filter(!is.na(href)) |>
-  mutate(full_url = url_absolute(href, inads_url))
+  mutate(full_url = url_absolute(href, inadmissibles_url))
 
 # classify downloadable files
-inadmissibles_links <- links |>
+inadmissible_links <- links |>
   filter(str_detect(full_url, "\\.xlsx|\\.xls|\\.csv|\\.zip")) |>
   mutate(
     text_lower = str_to_lower(text),
@@ -83,11 +84,13 @@ inadmissibles_links <- links |>
   filter(download_class != "exclude") |>
   distinct(full_url, .keep_all = TRUE)
 
-print(inadmissibles_links, n = Inf)
+print(inadmissible_links, n = Inf)
 
-# read previous inadmissibles links or create an empty table if DNE
-old_inadmissibles_links <- if (file.exists(link_inventory_path)) {
+# create old inadmissible links if DNE
+old_inadmissible_links <- if (file.exists(link_inventory_path)) {
   read_parquet(link_inventory_path, mmap = FALSE)
+} else if (file.exists(legacy_link_inventory_path)) {
+  read_parquet(legacy_link_inventory_path, mmap = FALSE)
 } else {
   tibble(
     text = character(),
@@ -101,18 +104,19 @@ old_inadmissibles_links <- if (file.exists(link_inventory_path)) {
 }
 
 # flag current links for manual review
-manual_count <- sum(inadmissibles_links$download_class == "manual_review")
+manual_count <- sum(inadmissible_links$download_class == "manual_review")
 
 if (manual_count > 0) {
   warning(
-    paste(
+    paste0(
       manual_count,
-      "WARNING: File(s) flagged for manual review. Check data/inadmissibles/excluded-sources/"))
+      "WARNING: File(s) flagged for manual review. Check data/inadmissibles/source-files/excluded/"))
 }
 
 
 # function to download files
 download_cbp_file <- function(url, dest_dir) {
+  
   dest <- file.path(dest_dir, basename(url))
   
   # skip files already downloaded
@@ -129,34 +133,36 @@ download_cbp_file <- function(url, dest_dir) {
   dest
 }
 
-# download included inadmissibles files into included-sources/
-downloaded_inadmissibles_files <- inadmissibles_links |>
+# download included inadmissible files into source-files/included/
+downloaded_inadmissible_files <- inadmissible_links |>
   filter(download_class == "include_inadmissibles") |>
   pull(full_url) |>
   map_chr(download_cbp_file, dest_dir = included_sources_dir)
 
-# download manual review files into excluded-sources/
-downloaded_manual_review_files <- inadmissibles_links |>
+# download manual review files into source-files/excluded/
+downloaded_manual_review_files <- inadmissible_links |>
   filter(download_class == "manual_review") |>
   pull(full_url) |>
   map_chr(download_cbp_file, dest_dir = excluded_sources_dir)
 
-print(downloaded_inadmissibles_files)
+print(downloaded_inadmissible_files)
 print(downloaded_manual_review_files)
 
 # update link inventory
-updated_inadmissibles_links <- bind_rows(
-  old_inadmissibles_links,
-  inadmissibles_links
+updated_inadmissible_links <- bind_rows(
+  old_inadmissible_links,
+  inadmissible_links
 ) |>
   distinct(full_url, .keep_all = TRUE)
 
 write_parquet(
-  updated_inadmissibles_links,
+  updated_inadmissible_links,
   link_inventory_path
 )
 
-cat("Available inadmissibles files:", length(downloaded_inadmissibles_files), "\n")
+cat("Available inadmissible files:", length(downloaded_inadmissible_files), "\n")
 cat("Available excluded-source files:", length(downloaded_manual_review_files), "\n")
+
+
 
 # END
