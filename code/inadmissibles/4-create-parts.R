@@ -182,6 +182,9 @@ read_standardized_sheet <- function(file_path, sheet_name) {
   
   rows_to_remove <- rowSums(row_header_matches, na.rm = TRUE) >= 2
   
+  # preserve worksheet order for duplicate resolution after stacking
+  source_rows <- seq_len(nrow(data_df)) + rows_to_skip + 1L
+
   if (any(rows_to_remove)) {
     message(
       "Removing ",
@@ -194,16 +197,19 @@ read_standardized_sheet <- function(file_path, sheet_name) {
     
     data_df <- data_df |>
       filter(!rows_to_remove)
+    source_rows <- source_rows[!rows_to_remove]
   }
   
   # remove completely blank rows
-  data_df <- data_df |>
-    filter(
-      if_any(
-        everything(),
-        ~ !is.na(.x) & str_squish(as.character(.x)) != ""
-      )
-    )
+  nonblank_rows <- data_df |>
+    transmute(nonblank = if_any(
+      everything(),
+      ~ !is.na(.x) & str_squish(as.character(.x)) != ""
+    )) |>
+    pull(nonblank)
+
+  data_df <- data_df[nonblank_rows, ]
+  source_rows <- source_rows[nonblank_rows]
 
   rename_lookup <- crosswalk |>
     select(
@@ -242,11 +248,13 @@ read_standardized_sheet <- function(file_path, sheet_name) {
   data_df |>
     mutate(
       source_file = path_file(file_path),
-      source_sheet = sheet_name
+      source_sheet = sheet_name,
+      source_row = source_rows
     ) |>
     select(
       source_file,
       source_sheet,
+      source_row,
       all_of(expected_cols)
     ) |>
     mutate(

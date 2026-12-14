@@ -969,16 +969,6 @@ lookup_joins_sql <- paste(
   collapse = "\n  "
 )
 
-#### Sort Rows by Event Date ####
-
-# earliest to latest, including time within each date; missing dates last
-row_order_column <- character()
-row_order_sql <- if (length(row_order_column) > 0) {
-  paste0("ORDER BY s.", sql_identifier(row_order_column), " ASC NULLS LAST")
-} else {
-  ""
-}
-
 # write final parquet
 final_query <- sprintf(
   paste0(
@@ -986,7 +976,6 @@ final_query <- sprintf(
     "\n  SELECT",
     "\n    %s",
     "\n  FROM cleaned_input s",
-    "\n  %s",
     "\n  %s",
     "\n)",
     "\nTO %s (",
@@ -997,7 +986,6 @@ final_query <- sprintf(
   ),
   consolidated_select,
   lookup_joins_sql,
-  row_order_sql,
   final_sql
 )
 

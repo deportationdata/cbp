@@ -85,7 +85,8 @@ crosswalk <- distinct_columns |>
 
       # gang affiliation
       clean_column %in% c(
-        "suspected_gang_affiliation_name"
+        "suspected_gang_affiliation_name",
+        "gang_affiliation_type_name"
       ) ~ "suspected_gang_affiliation",
 
       # credible fear
@@ -93,16 +94,25 @@ crosswalk <- distinct_columns |>
         "cred_fear_indicator_derived"
       ) ~ "credible_fear_indicator",
 
-      # final bookout datetime
+      # final bookout datetime (custody_date_time_out_latest_2 doesn't merge)
       clean_column %in% c(
         "custody_date_time_out_latest"
-      ) ~ "final_bookout_datetime",
+      ) ~ "custody_out_datetime",
+      
+      clean_column %in% c(
+        "custody_date_time_out_latest_2"
+      ) ~ "custody_out_datetime_2",
 
       # duplicate indicator
       clean_column %in% c(
         "duplicate_indicator",
         "duplicates"
       ) ~ "duplicate_subject_indicator",
+      
+      # disposition
+      clean_column %in% c(
+        "disposition_name"
+      ) ~ "didposition",
 
       # subject counts and identifiers
       clean_column %in% c(
@@ -110,17 +120,10 @@ crosswalk <- distinct_columns |>
         "person_count"
       ) ~ "event_subject_count",
 
-      clean_column %in% c(
-        "sigma_subject_person_id"
-      ) ~ "unique_person_id",
-
-      clean_column %in% c(
-        "sigma_event_id"
-      ) ~ "event_id",
-
       # transportation
       clean_column %in% c(
-        "mode_of_transport"
+        "mode_of_transport",
+        "mot"
       ) ~ "mode_of_transportation",
 
       # transfer
@@ -128,22 +131,18 @@ crosswalk <- distinct_columns |>
         "i216_custody_transfer_to_agency"
       ) ~ "transfer_to_group",
 
-      # family/minors
+      # fmua (cleaned further later), fmua_indicator_derived is left out
       clean_column %in% c(
-        "fmua_uac_indicator_derived",
-        "fmua_uac_am_single_derived",
-        "uac_indicator_derived",
-        "unaccompanied_minor_indicator_unac_inadmissible_admissible"
+        "fmua_uac_am_single_derived"
       ) ~ "fmua_uac_indicator",
-
+      
       clean_column %in% c(
-        "fmua_indicator_derived"
-      ) ~ "fmua_indicator",
+        "unaccompanied_minor_indicator_unac_inadmissible_admissible"
+      ) ~ "uac_indicator_derived",
 
       # marital status
       clean_column %in% c(
-        "marital_status_name",
-        "mot"
+        "marital_status_name"
       ) ~ "marital_status",
 
       # default: keep cleaned name
