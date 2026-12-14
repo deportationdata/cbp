@@ -156,10 +156,8 @@ read_standardized_sheet <- function(file_path, sheet_name) {
     slice(-1) |>
     select(which(keep_cols))
   
-  names(data_df) <- make_clean_names(
-    header,
-    allow_dupes = TRUE
-  )
+  # use the same unique column names as the profiler
+  names(data_df) <- make_clean_names(header)
   
   # remove repeated header rows
   
