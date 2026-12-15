@@ -72,6 +72,11 @@ crosswalk <- distinct_columns |>
       clean_column %in% c(
         "field_office_name"
       ) ~ "field_office",
+      
+      clean_column %in% c(
+        "north_south_indicator"
+      ) ~ "north_south_indication",
+          # change indicator -> indication since not logical
 
       # subject file number
       clean_column %in% c(
@@ -111,7 +116,8 @@ crosswalk <- distinct_columns |>
       
       # disposition
       clean_column %in% c(
-        "disposition_name"
+        "disposition_name",
+        "didposition"
       ) ~ "didposition",
 
       # subject counts and identifiers
@@ -122,8 +128,7 @@ crosswalk <- distinct_columns |>
 
       # transportation
       clean_column %in% c(
-        "mode_of_transport",
-        "mot"
+        "mode_of_transport"
       ) ~ "mode_of_transportation",
 
       # transfer
@@ -135,14 +140,17 @@ crosswalk <- distinct_columns |>
       clean_column %in% c(
         "fmua_uac_am_single_derived"
       ) ~ "fmua_uac_indicator",
+           # eventually clean non-logical "indicator" cols to "indication"
       
       clean_column %in% c(
         "unaccompanied_minor_indicator_unac_inadmissible_admissible"
       ) ~ "uac_indicator_derived",
-
+           # eventually clean non-logical "indicator" cols to "indication"
+        
       # marital status
       clean_column %in% c(
-        "marital_status_name"
+        "marital_status_name",
+        "mot"
       ) ~ "marital_status",
 
       # default: keep cleaned name

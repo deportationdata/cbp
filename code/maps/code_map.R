@@ -489,7 +489,10 @@ method_mapping <- tribble(
 gender_mapping <- tribble(
   ~code, ~full_name,
   "F", "Female",
-  "M", "Male"
+  "F - FEMALE", "Female",
+  "M", "Male",
+  "M - MALE", "Male",
+  "U - UNKNOWN", "Unknown"
   )
 
 # disposition mappings
@@ -568,11 +571,13 @@ transfer_group_mapping <- tribble(
   "BKT", "Bookout"
   )
 
+# juvenile mappings
 juvenile_mapping <- tribble(
   ~code, ~full_name,
   "Child",  "Juvenile"
   )
 
+# time in US mappings
 time_in_us_mapping <- tribble(
   ~code, ~full_name,
   "1-1", "1 month to 1 year",
@@ -582,22 +587,36 @@ time_in_us_mapping <- tribble(
   "WI72", "Within 72 hours"
   )
 
+# group mappings
 group_mapping <- tribble(
   ~code, ~full_name,
   "FMUA", "Family Unit (FMUA)",
+  "Y", "Family Unit (FMUA)",
+  "Family Unit Subject", "Family Unit (FMUA)", # confirm this
   "FMUA AAC", "Accompanied Child (FMUA)",
+  "AM", "Accompanied Child (FMUA)",
+  "Accompanied Minor", "Accompanied Child (FMUA)",
   "FMUA Adult", "FMUA Adult",
   "Single Adults", "Single Adult",
+  "SINGLE ADULTS", "Single Adult", # confirm case sensitivity 
   "UC", "Unaccompanied Child (UAC)",
   "UAC", "Unaccompanied Child (UAC)",
   "UC / Single Minor", "Unaccompanied Child (UAC)",
-  "Y", "Family Unit (FMUA)"
+  "Unaccompanied Minor", "Unaccompanied Child (UAC)"
   )
 
+# prosecution mappings
 prosecution_mapping <- tribble(
   ~code, ~full_name,
   "Y", "Referred"
   )
+
+# north south indicator mappings
+north_south_mapping <- tribble(
+  ~code, ~full_name,
+  "N", "North",
+  "S", "South"
+)
 
 # combine mappings
 code_map <- bind_rows(
@@ -658,8 +677,14 @@ code_map <- bind_rows(
   group_mapping |>
     mutate(field = "fmua_indication"),
   
+  group_mapping |>
+    mutate(field = "fmua_uac_indicator"),
+  
   prosecution_mapping |>
-    mutate(field = "referred_for_prosecution_under_8usc1325_or_8usc1326")
+    mutate(field = "referred_for_prosecution_under_8usc1325_or_8usc1326"),
+  
+  north_south_mapping |>
+    mutate(field = "north_south_indicator")
 ) |>
   select(
     field,

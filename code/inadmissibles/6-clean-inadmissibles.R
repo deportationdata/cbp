@@ -85,7 +85,84 @@ cat(
 
 #### Desired Column Order ####
 
-column_order <- character()
+column_order <- c(
+  # event timing
+  "event_datetime",
+  "calendar_year",
+  "calendar_month_year",
+  "calendar_month_name",
+  
+  # case / custody timing
+  "custody_out_datetime",
+  "custody_out_datetime_2",
+  
+  # location / processing office
+  "north_south_indicator",
+  "field_office",
+  "port_name_code",
+  "state",
+  "usa_state_code",
+  "city",
+  "country",
+  "mode_of_transportation",
+  
+  # demographic information
+  "age",
+  "gender",
+  "fmua_uac_indicator",
+  "marital_status",
+  "citizenship",
+  "birth_country",
+  
+  # destination information
+  "us_destination_address",
+  "street_name",
+  "postal_zip_code",
+  
+  # family / child information
+  "fmua_indicator_derived",
+  "uac_indicator_derived",
+  
+  # immigration / entry status
+  "entry_status",
+  "event_reason",
+  
+  # processing indicators
+  "credible_fear_indicator",
+  
+  # disposition / removal
+  "disposition",
+  "didposition",
+  
+  # custody transfer
+  "transfer_to_group",
+  
+  # prosecution / referrals
+  "presented_to_ausa",
+  
+  # charges / criminal history
+  "statute_charge",
+  
+  # gang information
+  "suspected_gang_affiliation",
+  "gang_affiliation_comments",
+  
+  # event and subject identifiers
+  "sigma_event_id",
+  "sigma_subject_person_id",
+  "subject_afile_number",
+  "event_subject_count",
+  "duplicate_subject_indicator",
+  
+  # staff identifiers
+  "created_by_hash_id",
+  "approving_supervisor_hash_id",
+  
+  # source information
+  "source_file",
+  "source_sheet",
+  "source_row"
+)
 
 # missing cols?
 missing_columns <- setdiff(
@@ -219,7 +296,12 @@ clean_string_sql <- function(column) {
 
 #### Inspect Date and Time Cols ####
 
-datetime_columns <- character()
+datetime_columns <- c(
+  "event_datetime",
+  "custody_out_datetime",
+  "custody_out_datetime_2"
+)
+
 date_columns <- character()
 time_columns <- character()
 
@@ -378,7 +460,10 @@ date_unrecognized
 
 #### Inspect Logical Cols ####
 
-logical_columns <- character()
+logical_columns <- c(
+  "credible_fear_indicator",
+  "duplicate_subject_indicator"
+)
 
 logical_columns <- intersect(
   logical_columns,
@@ -390,7 +475,10 @@ true_values <- c(
   "YES",
   "TRUE",
   "T",
-  "1"
+  "1",
+  "Duplicate Subject to Previous Row",
+  "Duplicate subject to previous row of data",
+  "Duplicate subject to previous row of data."
 )
 
 false_values <- c(
@@ -492,7 +580,11 @@ logical_unrecognized
 
 #### Inspect Numeric Cols ####
 
-integer_columns <- character()
+integer_columns <- c(
+  "age",
+  "event_subject_count"
+)
+
 double_columns <- character()
 
 integer_columns <- intersect(
@@ -799,7 +891,11 @@ if (nrow(mapping_conflicts) > 0) {
 }
 
 # column pairing
-code_pairs <- list()
+code_pairs <- list(
+  north_south_indicator = character(),
+  fmua_uac_indicator = character(),
+  gender = character()
+)
 
 x_as_missing_columns <- character()
 title_case_columns <- character()

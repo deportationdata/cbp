@@ -58,7 +58,7 @@ collapse_duplicate_subjects <- function(data, is_duplicate) {
   }
   # subset
   keepers <- data[!is_duplicate, ]
-
+  
   # columns to collapse
   merge_columns <- c("city", "country", "statute_charge")
   # separate by ;
@@ -67,13 +67,13 @@ collapse_duplicate_subjects <- function(data, is_duplicate) {
     values <- values[!is.na(values) & values != ""]
     if (length(values) == 0L) NA_character_ else paste(values, collapse = "; ")
   }
-
+  
   affected <- keeper_row %in% keeper_row[is_duplicate]
   merged <- data[affected, merge_columns] |>
     mutate(keeper = keeper_row[affected]) |>
     group_by(keeper) |>
     summarize(across(all_of(merge_columns), merge_values), .groups = "drop")
-
+  
   keepers[merged$keeper, merge_columns] <- merged[merge_columns]
   stopifnot(nrow(keepers) == sum(!is_duplicate))
   keepers
@@ -163,11 +163,19 @@ split_releases <- parts_metadata |>
   group_split(release_id)
 
 for (release in split_releases) {
-  gap_days <- as.integer(tail(release$min_date, -1) - head(release$max_date, -1))
-  if (!identical(release$part_number, seq_len(nrow(release))) ||
-      any(gap_days < 0L | gap_days > 1L)) {
-    stop("Cannot verify consecutive parts and date coverage for ", release$release_id[1], ".")
+  if (!identical(release$part_number, seq_len(nrow(release)))) {
+    stop("Cannot verify consecutive part numbers for ", release$release_id[1], ".")
   }
+}
+
+# Match the worksheet endpoints, since dates elsewhere in a part can overlap.
+boundary_date <- function(value) {
+  value <- str_trim(as.character(value))
+  serial <- suppressWarnings(as.numeric(value))
+  if (is.finite(serial)) {
+    return(as.Date(floor(serial), origin = "1899-12-30"))
+  }
+  as.Date(value, format = "%Y-%m-%d")
 }
 
 # Carry only the trailing duplicate group into the next part of a linked release.
@@ -176,8 +184,10 @@ staging_parts_dir <- file.path(staging_dir, "parts")
 dir_create(staging_parts_dir)
 input_rows <- 0
 duplicate_rows <- 0
+unresolved_rows <- 0
 output_rows <- 0
 pending <- NULL
+previous_end <- as.Date(NA)
 for (i in seq_len(nrow(parts_metadata))) {
   part <- parts_metadata[i, ]
   file <- part$source_file
@@ -185,46 +195,65 @@ for (i in seq_len(nrow(parts_metadata))) {
   data <- cleaned |>
     filter(source_file == !!file, source_sheet == !!sheet) |>
     collect()
-
+  
   source_rows <- suppressWarnings(as.integer(data$source_row))
   if (anyNA(source_rows) || anyDuplicated(source_rows)) {
     stop(file, " / ", sheet, ": missing or repeated source_row values. Rebuild steps 4–6.")
   }
   data <- data[order(source_rows), ]
+  if (!is.null(pending)) {
+    gap_days <- as.integer(boundary_date(data$event_datetime[1]) - previous_end)
+    if (is.na(gap_days) || !gap_days %in% 0:1) {
+      stop(file, " / ", sheet, ": worksheet dates do not meet the previous part.")
+    }
+  }
+  previous_end <- boundary_date(tail(data$event_datetime, 1))
   is_duplicate <- duplicate_flags(data)
   input_rows <- input_rows + nrow(data)
   duplicate_rows <- duplicate_rows + sum(is_duplicate)
-
+  unresolved <- data[0, ]
+  
   if (is_duplicate[1]) {
     # A leading run can only continue a linked part and must match its event timestamp.
     leading <- cumsum(!is_duplicate) == 0L
     previous_time <- if (is.null(pending)) NA else pending$event_datetime[1]
     if (is.na(previous_time) || !nzchar(str_trim(as.character(previous_time))) ||
         !all(data$event_datetime[leading] %in% previous_time)) {
-      stop(file, " / ", sheet, ": leading duplicates have no verified keeper in the previous part.")
+      unresolved <- data[leading, ]
+      unresolved_rows <- unresolved_rows + nrow(unresolved)
+      warning(
+        file, " / ", sheet, ": retaining ", nrow(unresolved),
+        " leading duplicate rows without a verified keeper.",
+        call. = FALSE
+      )
+      data <- data[!leading, ]
+      is_duplicate <- is_duplicate[!leading]
     }
   }
-
+  
+  can_carry <- nrow(data) > 0L
   if (!is.null(pending)) {
     is_duplicate <- c(duplicate_flags(pending), is_duplicate)
     data <- bind_rows(pending, data)
   }
   pending <- NULL
-
-  if (i < nrow(parts_metadata) && part$release_id == parts_metadata$release_id[i + 1L]) {
+  
+  if (can_carry && i < nrow(parts_metadata) &&
+      part$release_id == parts_metadata$release_id[i + 1L]) {
     trailing <- seq_len(nrow(data)) >= tail(which(!is_duplicate), 1)
     pending <- data[trailing, ]
     data <- data[!trailing, ]
     is_duplicate <- is_duplicate[!trailing]
   }
-
+  
   collapsed <- collapse_duplicate_subjects(data, is_duplicate)
+  collapsed <- bind_rows(collapsed, unresolved)
   collapsed$release_id <- rep(part$release_id, nrow(collapsed))
   output_rows <- output_rows + nrow(collapsed)
   write_parquet(collapsed, file.path(staging_parts_dir, paste0(i, ".parquet")))
 }
 
-stopifnot(output_rows == input_rows - duplicate_rows)
+stopifnot(output_rows == input_rows - duplicate_rows + unresolved_rows)
 
 # Save the part membership and date spans for overlap resolution.
 write_parquet(
@@ -252,7 +281,8 @@ if (dir_exists(previous_dir)) {
 
 cat(
   "\nInput rows:", input_rows,
-  "\nDuplicate rows collapsed:", duplicate_rows,
+  "\nDuplicate rows collapsed:", duplicate_rows - unresolved_rows,
+  "\nFlagged rows retained without a verified keeper:", unresolved_rows,
   "\nRows after duplicate collapse:", output_rows,
   "\nCollapsed dataset:", collapsed_dir,
   "\n"
