@@ -379,7 +379,7 @@ ethnicity_mapping <- tribble(
   "H",   "Hispanic",
   "N",   "Not Hispanic",
   "U",   "Unknown"
-  )
+)
 
 # marital mappings
 marital_mapping <- tribble(
@@ -392,7 +392,7 @@ marital_mapping <- tribble(
   
   # unsure = left as is
   "X",   "X"
-  )
+)
 
 # entry mappings
 entry_mapping <- tribble(
@@ -442,7 +442,7 @@ entry_mapping <- tribble(
   "PWA Mexico",                    "Present Without Admission Mexico",
   "PWA Other",                     "Present Without Admission Other",
   "US CITIZEN",                    "US Citizen"
-  )
+)
 
 # border mappings
 border_mapping <- tribble(
@@ -453,7 +453,7 @@ border_mapping <- tribble(
   "SB",   "Southwest Border",
   "CB",   "Coastal Border",
   "NB",   "Northern Border"
-  )
+)
 
 # sector mappings
 sector_mapping <- tribble(
@@ -478,12 +478,12 @@ sector_mapping <- tribble(
   "SWB", "Swanton Sector",
   "TCA", "Tucson Sector",
   "YUM", "Yuma Sector"
-  )
+)
 
 method_mapping <- tribble(
   ~code, ~full_name,
   "Organized Crime Drug Enforcement Task Fo", "Organized Crime Drug Enforcement Task Force"
-  )
+)
 
 # gender mappings
 gender_mapping <- tribble(
@@ -493,7 +493,7 @@ gender_mapping <- tribble(
   "M", "Male",
   "M - MALE", "Male",
   "U - UNKNOWN", "Unknown"
-  )
+)
 
 # disposition mappings
 disposition_mapping <- tribble(
@@ -548,7 +548,7 @@ disposition_mapping <- tribble(
   "VWP/CF", "Visa Waiver Program",
   "WD",     "Withdraw",
   "WD/ER",  "Withdraw/Expedited Removal"
-  )
+)
 
 # CDS program mappings
 cds_mapping <- tribble(
@@ -559,7 +559,7 @@ cds_mapping <- tribble(
   "IRI",      "Interior Repatriation Initiative",
   "QUICK",    "Quick Court",
   "STRMLINE", "Streamline"
-  )
+)
 
 # transfer group mappings
 transfer_group_mapping <- tribble(
@@ -569,13 +569,13 @@ transfer_group_mapping <- tribble(
   "POE", "Port of Entry",
   "TOT", "Turned Over To",
   "BKT", "Bookout"
-  )
+)
 
 # juvenile mappings
 juvenile_mapping <- tribble(
   ~code, ~full_name,
   "Child",  "Juvenile"
-  )
+)
 
 # time in US mappings
 time_in_us_mapping <- tribble(
@@ -585,7 +585,7 @@ time_in_us_mapping <- tribble(
   "AE", "At Entry",
   "OVER1", "Over 1 year",
   "WI72", "Within 72 hours"
-  )
+)
 
 # group mappings
 group_mapping <- tribble(
@@ -598,18 +598,17 @@ group_mapping <- tribble(
   "Accompanied Minor", "Accompanied Child (FMUA)",
   "FMUA Adult", "FMUA Adult",
   "Single Adults", "Single Adult",
-  "SINGLE ADULTS", "Single Adult", # confirm case sensitivity 
   "UC", "Unaccompanied Child (UAC)",
   "UAC", "Unaccompanied Child (UAC)",
   "UC / Single Minor", "Unaccompanied Child (UAC)",
   "Unaccompanied Minor", "Unaccompanied Child (UAC)"
-  )
+)
 
 # prosecution mappings
 prosecution_mapping <- tribble(
   ~code, ~full_name,
   "Y", "Referred"
-  )
+)
 
 # north south indicator mappings
 north_south_mapping <- tribble(
@@ -673,7 +672,7 @@ code_map <- bind_rows(
   
   group_mapping |>
     mutate(field = "subject_group_classification"),
-
+  
   group_mapping |>
     mutate(field = "fmua_indication"),
   
